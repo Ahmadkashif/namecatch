@@ -1,14 +1,14 @@
 # Customer brief: P12 Whisper Lab (Namecatch)
 
-From `learning/research_notes/project-customer-briefs.md`, written 22 Dec 2026 around the user's pick. Page: https://claude.ai/artifact/QxpTtjo35z6ZncwyL9KsLu
+Written 22 Dec 2026. The customer problem was picked from a research vault of real-world problems; this brief aims the build at it.
 
 **Scope:** Small add-on
 
 **Customer:** Ambulance billing firms and operators working self-pay runs
 
-**Their pain:** "The crew spelled the patient's name by ear, so insurance discovery can't find a match."
+**The problem, as the customer would put it** (a paraphrase from research notes, not a quote from a real person): "The crew spelled the patient's name by ear, so insurance discovery can't find a match."
 
-**Evidence:** Sourced industry · fit inferred, has estimates. Vault entry `niches/ambulance-services/face-sheet-insurance-discovery/buy.md` in `~/Desktop/code/problem-discovery-index/problem-index/`.
+**Evidence:** Sourced industry · fit inferred, has estimates. Research vault entry `niches/ambulance-services/face-sheet-insurance-discovery/buy.md`.
 
 ## What changes in the build
 
@@ -28,7 +28,7 @@ Top-1 and top-5 match rate on the mock roster, raw text against phonetic matchin
 
 > When the name is wrong at the source, better transcription won't fix it; matching that forgives spelling will, and I measured both.
 
-## Before saying it in public
+## Limits and guardrails
 
 - The vault doesn't say the names are dictated; that part is inferred.
 - The 30% to 45% match rates are estimates.
