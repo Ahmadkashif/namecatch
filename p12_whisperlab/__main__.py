@@ -4,8 +4,10 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import time
+from pathlib import Path
 
-from p12_whisperlab import DEFAULT_SEED, threads
+from p12_whisperlab import DEFAULT_SEED
 
 METHODS = ("exact", "edit", "phonetic", "both")
 PROMPTS = ("none", "other-names", "list")
@@ -56,10 +58,84 @@ def add_names(commands) -> None:
     p.add_argument("--max-seconds", type=float, default=160, help="stop here; run again to carry on")
 
 
+def add_training(commands) -> None:
+    p = add(commands, "accents", "accents", "run_accents", "WER on accented or read speech")
+    p.add_argument("--prepare", action="store_true", help="cut the EdAcc sets first")
+    p.add_argument("--weights", nargs="*", default=["base"], help="base, small.en, or a tuned run such as top or lora")
+    p.add_argument("--set", choices=("test", "dev", "librispeech", "leak"), default="test")
+    p.add_argument("--max-seconds", type=float, default=160)
+    p = add(commands, "finetune", "finetune", "run_finetune", "Tune Whisper base.en on accented speech")
+    p.add_argument("--method", choices=("top", "lora", "full"), default="top")
+    p.add_argument("--name", help="name of the run; default is the method")
+    p.add_argument("--steps", type=int, default=450)
+    p.add_argument("--lr", type=float, default=1e-5)
+    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--rank", type=int, default=16, help="LoRA rank")
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--max-minutes", type=float, default=18, help="stop here; run again to carry on")
+    p.add_argument("--max-seconds", type=float, default=160, help="limit for --cache")
+    p.add_argument("--cache", action="store_true", help="store the frozen layers' output first")
+    p.add_argument("--export", action="store_true", help="write the best step for faster-whisper")
+
+
+def add_failures(commands) -> None:
+    p = add(commands, "hallucinate", "hallucinate", "run_hallucinate", "Text from silence and noise, and gates against it")
+    p.add_argument("--gate", choices=("every", "thresholds", "vad", "bag", "all"), default="every")
+    p.add_argument("--source", nargs="*", choices=("demand", "esc50", "generated", "silence"),
+                   default=["demand", "esc50", "generated", "silence"])
+    p.add_argument("--model", default="base.en")
+    p.add_argument("--speech", action="store_true", help="also measure what each gate costs on real speech")
+    p.add_argument("--max-seconds", type=float, default=160)
+    p = add(commands, "longform", "longform", "run_longform", "Half an hour of audio in one go")
+    p.add_argument("--mode", choices=("sequential", "sequential-no-condition", "batched"), default="sequential")
+    p.add_argument("--model", default="base.en")
+    p.add_argument("--minutes", type=float, default=30)
+    p.add_argument("--gap-seconds", type=float, default=0, help="add stretches where nobody talks")
+    p.add_argument("--gap-every", type=float, default=240, help="seconds between gaps")
+
+
+def add_timing(commands) -> None:
+    p = add(commands, "speed", "speed", "run_speed", "Real-time factor of three engines")
+    p.add_argument("--engine", nargs="*", choices=("openai", "huggingface", "faster-whisper"))
+    p.add_argument("--model", nargs="*", choices=("tiny.en", "base.en", "small.en"))
+    p.add_argument("--compute", nargs="*", choices=("int8", "float32"))
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--beam", type=int, default=5)
+    p.add_argument("--clips", type=int, default=10)
+    p = add(commands, "stream", "pseudo_stream", "run_stream", "Streaming from a file with LocalAgreement")
+    p.add_argument("--file", help="16 kHz mono WAV; default is LibriSpeech clips")
+    p.add_argument("--chunk-ms", type=int, nargs="*", default=[1000])
+    p.add_argument("--model", choices=("tiny.en", "base.en", "small.en"), default="base.en")
+    p.add_argument("--agree", type=int, default=2, help="runs that must agree before a word is final")
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--clips", type=int, default=6)
+    p.add_argument("--show", action="store_true", help="print each commit as it happens")
+
+
+def add_tour(commands) -> None:
+    p = add(commands, "demo", "demo", "run_demo", "One lost patient, found by sound")
+    p.add_argument("--no-pause", action="store_true")
+    p.add_argument("--no-play", action="store_true")
+    p.add_argument("--note", default="Riehl", help="a tuning surname to look for")
+    add(commands, "plots", "plots", "run_plots", "Redraw the figures from saved results")
+    p = add(commands, "break", "faults", "run_break", "Break it on purpose and see the symptom")
+    p.add_argument("--inject", choices=("right-name-in-prompt", "exact-only", "no-floor", "no-vad", "speaker-leak"),
+                   nargs="*", help="default: all five")
+
+
+def busy_ticks() -> dict[int, int]:
+    lines = Path("/proc/stat").read_text().splitlines()
+    cpus = [line.split() for line in lines if line.startswith("cpu") and line[3].isdigit()]
+    return {int(c[0][3:]): sum(map(int, c[1:4])) + sum(map(int, c[6:9])) for c in cpus}
+
+
 def share_the_machine() -> None:
-    """With NAMECATCH_THREADS=1 the whole process stays on one CPU, helper threads included."""
-    if threads() == 1:
-        os.sched_setaffinity(0, {max(os.sched_getaffinity(0))})
+    """With NAMECATCH_THREADS=1 the whole process stays on the quietest CPU, helper threads included."""
+    if os.environ.get("NAMECATCH_THREADS") == "1":
+        before = busy_ticks()
+        time.sleep(0.5)
+        after = busy_ticks()
+        os.sched_setaffinity(0, {min(os.sched_getaffinity(0), key=lambda c: after[c] - before[c])})
 
 
 def main() -> None:
@@ -68,6 +144,10 @@ def main() -> None:
     commands = parser.add_subparsers(required=True, metavar="subcommand")
     add_matching(commands)
     add_names(commands)
+    add_training(commands)
+    add_failures(commands)
+    add_timing(commands)
+    add_tour(commands)
     args = parser.parse_args()
     getattr(importlib.import_module(f"p12_whisperlab.{args.module}"), args.function)(args)
 
