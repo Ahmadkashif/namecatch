@@ -1,0 +1,62 @@
+$ ./vl -m p12_whisperlab finetune --method top     (run four times; each run carries on from the last)
+
+== Fine-tuning base.en, method top ==
+weights that change                            58,307,584 of 72,593,408
+starting at step                               0
+step    0   held-out loss 1.1095
+step   75   held-out loss 0.7915
+steps this time                                129
+seconds per step, checks included              8.41 s
+step  held-out loss
+----  -------------
+   0         1.1095
+  75         0.7915
+finished                                       no, run the same command to carry on
+
+== Fine-tuning base.en, method top ==
+weights that change                            58,307,584 of 72,593,408
+starting at step                               129
+step  150   held-out loss 0.7480
+step  225   held-out loss 0.7363
+steps this time                                107
+seconds per step, checks included              10.21 s
+step  held-out loss
+----  -------------
+   0         1.1095
+  75         0.7915
+ 150         0.7480
+ 225         0.7363
+finished                                       no, run the same command to carry on
+
+== Fine-tuning base.en, method top ==
+weights that change                            58,307,584 of 72,593,408
+starting at step                               236
+step  300   held-out loss 0.7355
+steps this time                                119
+seconds per step, checks included              9.11 s
+step  held-out loss
+----  -------------
+   0         1.1095
+  75         0.7915
+ 150         0.7480
+ 225         0.7363
+ 300         0.7355
+finished                                       no, run the same command to carry on
+
+== Fine-tuning base.en, method top ==
+weights that change                            58,307,584 of 72,593,408
+starting at step                               355
+step  375   held-out loss 0.7332
+step  450   held-out loss 0.7364
+steps this time                                95
+seconds per step, checks included              8.03 s
+step  held-out loss
+----  -------------
+   0         1.1095
+  75         0.7915
+ 150         0.7480
+ 225         0.7363
+ 300         0.7355
+ 375         0.7332
+ 450         0.7364
+finished                                       yes

@@ -1,0 +1,10 @@
+$ ./vl -m p12_whisperlab stream --chunk-ms 500 1000 2000
+
+== LocalAgreement-2, base.en int8, 4 threads, 74 s of audio ==
+new audio per run, ms  words  middle lag, s  slowest 5% lag, s  work per run, s  runs  WER %
+---------------------  -----  -------------  -----------------  ---------------  ----  ------
+                  500    567           9.15              18.64             1.48    37  246.60
+                 1000    177           4.90               7.72             1.46    43    9.95
+                 2000    182           6.57              24.54             1.59    36    8.90
+Lag runs from the end of a word to its commit. Word ends come from Whisper's own timestamps.
+measured on                                    8 logical CPUs that share physical cores with other work

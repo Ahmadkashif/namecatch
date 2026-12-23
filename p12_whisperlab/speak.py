@@ -45,7 +45,9 @@ def _espeak():
 def english_sounds(text: str, voice: str) -> str:
     """Phonemes by English spelling rules, in the voice's own accent."""
     library = _espeak()
-    library.espeak_SetVoiceByName(b"en-gb" if voice.startswith("b") else b"en-us")
+    # In espeak "en" is British. An unknown name such as "en-gb" would crash the next call.
+    if library.espeak_SetVoiceByName(b"en" if voice.startswith("b") else b"en-us") != 0:
+        raise RuntimeError("espeak-ng does not know this accent")
     pointer, out = ctypes.c_char_p(text.encode()), []
     while pointer.value:
         out.append(library.espeak_TextToPhonemes(ctypes.byref(pointer), 1, 2).decode())

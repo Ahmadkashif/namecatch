@@ -1,0 +1,40 @@
+$ ./vl -m p12_whisperlab accents --weights base top lora small.en --retry-loops
+
+== WER on test, %, same clips and same normalizer, loops decoded again ==
+model     clips  speakers  words  WER %  low    high
+--------  -----  --------  -----  -----  -----  -----
+base        461        28   7753  26.21  22.62  30.04
+top         461        28   7753  26.47  20.35  36.77
+lora        461        28   7753  26.74  20.71  36.56
+small.en    461        28   7753  22.61  19.57  26.47
+top against base, relative change              0.98 %
+lora against base, relative change             2.02 %
+small.en against base, relative change         -13.73 %
+
+== Loops, and the 447 clips where no model looped ==
+model     clips with a loop  errors in them  all errors  WER % without loops  low    high
+--------  -----------------  --------------  ----------  -------------------  -----  -----
+base                      2               6        2032                26.06  22.75  29.97
+top                      10             288        2052                23.21  19.94  27.26
+lora                     10             267        2073                23.36  20.16  27.11
+small.en                  1               1        1753                22.67  19.71  26.57
+
+== By accent. Few speakers each, so no claim about any one accent ==
+accent                    speakers  clips  words  base WER %  top WER %  lora WER %  small.en WER %
+------------------------  --------  -----  -----  ----------  ---------  ----------  --------------
+Bulgarian                        2      3     32       15.62      15.62       15.62           15.62
+Chinese                          1     23    402       23.63      25.87       27.36           17.91
+French                           1     11    224       16.96      12.95       12.05           18.75
+Indian English                   1     24    486       20.99      21.19       19.75           17.08
+Indonesian                       1      5     65       21.54       7.69        7.69           15.38
+Israeli                          1     18    375       20.53      14.13       14.40           15.73
+Italian                          1     13    173       27.75      28.32       28.90           28.90
+Jamaican English                 2     45    503       42.74      84.89       82.70           38.17
+Kenyan English                   2     43    744       31.18      29.17       29.70           28.63
+Mainstream US English            3     46    714       22.55      22.27       19.61           21.01
+Nigerian English                 2     43    878       32.57      25.74       28.59           26.08
+Romanian                         1     11    284       22.89      19.01       20.42           20.77
+Scottish English                 2     41    697       21.38      20.80       21.95           16.93
+Southern British English         1     25    442        9.50       7.24        7.24            9.95
+Spanish                          3     50    887       23.68      20.07       21.20           19.62
+Vietnamese                       4     60    847       34.59      31.40       31.52           29.87

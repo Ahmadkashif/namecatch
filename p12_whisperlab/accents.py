@@ -30,6 +30,8 @@ TEST_CLIPS_PER_SPEAKER = 25
 TRAIN_CLIPS, DEV_CLIPS, LIBRI_CLIPS, LEAK_CLIPS = 1_700, 120, 200, 200
 TAGGED = re.compile(r"[<>\[\]()]")      # laughter, overlap, foreign words: left out
 SET_DIR = CACHE_DIR / "edacc"
+# Whisper's own rule against loops: text that zips too well is decoded again, each time with more chance in it.
+RETRY = {"temperature": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], "compression_ratio_threshold": 2.4, "log_prob_threshold": None}
 
 
 @dataclass(frozen=True)
@@ -137,22 +139,26 @@ def librispeech(count: int = LIBRI_CLIPS) -> list[Clip]:
     return out
 
 
-def transcripts(name: str, model: str, stop_at: float = float("inf")) -> list[str]:
+def transcripts(name: str, model: str, stop_at: float = float("inf"), retry: bool = False) -> list[str]:
+    """Text for each clip. With `retry`, a looping clip is decoded again with some chance added, as Whisper does by itself."""
     from p12_whisperlab.asr import transcribe
 
     out = []
     for clip in load_set(name):
         if time.monotonic() > stop_at:
             raise TimeoutError
-        out.append(transcribe(Path(clip.path), model)["text"])
+        answer = transcribe(Path(clip.path), model)
+        if retry and any(s["compression"] > RETRY["compression_ratio_threshold"] for s in answer["segments"]):
+            answer = transcribe(Path(clip.path), model, **RETRY)
+        out.append(answer["text"])
     return out
 
 
-def score(name: str, model: str, stop_at: float = float("inf")) -> list[tuple[Clip, int, int]]:
+def score(name: str, model: str, stop_at: float = float("inf"), retry: bool = False) -> list[tuple[Clip, int, int]]:
     """(clip, errors, words) for each clip."""
     from p12_whisperlab.stats import word_errors
 
-    return [(c, *word_errors(c.text, heard)) for c, heard in zip(load_set(name), transcripts(name, model, stop_at))]
+    return [(c, *word_errors(c.text, heard)) for c, heard in zip(load_set(name), transcripts(name, model, stop_at, retry))]
 
 
 def wer(scored: list[tuple[Clip, int, int]]) -> tuple[float, float, float]:
@@ -174,21 +180,36 @@ def run_accents(args) -> None:
     stop_at, scored = time.monotonic() + args.max_seconds, {}
     try:
         for weights in args.weights:
-            scored[weights] = score(args.set, named_model(weights), stop_at)
+            scored[weights] = score(args.set, named_model(weights), stop_at, args.retry_loops)
     except TimeoutError:
         print("Time limit reached. Run the same command again to carry on.")
         raise SystemExit(3)
-    heading(f"WER on {args.set}, %, same clips and same normalizer")
+    heading(f"WER on {args.set}, %, same clips and same normalizer" + (", loops decoded again" if args.retry_loops else ""))
     print_table(["model", "clips", "speakers", "words", "WER %", "low", "high"],
                 [(w, len(s), len({c.speaker for c, _, _ in s}), sum(n for *_, n in s), *wer(s)) for w, s in scored.items()])
     first = args.weights[0]
     for other in args.weights[1:]:
         kv(f"{other} against {first}, relative change", 100 * (wer(scored[other])[0] / wer(scored[first])[0] - 1), "%")
+    show_loops(args, scored)
     if args.set != "librispeech":
         heading("By accent. Few speakers each, so no claim about any one accent")
         accents = sorted({c.accent for c, _, _ in scored[first]})
         print_table(["accent", "speakers", "clips", "words", *(f"{w} WER %" for w in args.weights)],
                     [accent_row(a, scored) for a in accents])
+
+
+# [S22] average errors hide a few clips where the model got stuck
+def show_loops(args, scored: dict) -> None:
+    from p12_whisperlab.finetune import named_model
+    from p12_whisperlab.longform import loops
+
+    stuck = {w: [bool(loops(text, clip.text)) for text, clip in
+                 zip(transcripts(args.set, named_model(w), retry=args.retry_loops), load_set(args.set))] for w in scored}
+    calm = [not any(flags) for flags in zip(*stuck.values())]
+    heading(f"Loops, and the {sum(calm)} clips where no model looped")
+    print_table(["model", "clips with a loop", "errors in them", "all errors", "WER % without loops", "low", "high"],
+                [(w, sum(stuck[w]), sum(e for (_, e, _), bad in zip(s, stuck[w]) if bad), sum(e for _, e, _ in s),
+                  *wer([x for x, ok in zip(s, calm) if ok])) for w, s in scored.items()])
 
 
 def accent_row(accent: str, scored: dict) -> tuple:

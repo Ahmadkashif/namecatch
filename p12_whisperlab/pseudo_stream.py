@@ -27,6 +27,7 @@ MAX_BUFFER_S = 12.0         # past this, audio before the last committed word is
 JOIN_PAUSE_S = 0.6
 DEFAULT_CLIPS = 6
 TIME_SLACK_S = 0.1
+LOOP_COMPRESSION = 2.4      # text that shrinks this much when zipped is a loop. Whisper's own default
 
 
 @dataclass(frozen=True)
@@ -71,11 +72,14 @@ def key(text: str) -> str:
     return re.sub(r"[^a-z0-9']", "", text.lower())
 
 
-def hear(audio: np.ndarray, offset_s: float, model: str, threads: int, prompt: str) -> list[Word]:
-    found = load(model, "int8", threads).transcribe(
+def hear(audio: np.ndarray, offset_s: float, model: str, threads: int, prompt: str,
+         loop_guard: bool = True) -> tuple[list[Word], int]:
+    """(words, pieces of text the guard dropped). A word cut in half can start a loop, and two runs can agree on it."""
+    found = list(load(model, "int8", threads).transcribe(
         audio, language="en", beam_size=1, temperature=0.0, word_timestamps=True, condition_on_previous_text=False,
-        initial_prompt=prompt or None)[0]
-    return [Word(w.word.strip(), offset_s + w.start, offset_s + w.end) for s in found for w in s.words]
+        initial_prompt=prompt or None)[0])
+    kept = [s for s in found if not (loop_guard and s.compression_ratio > LOOP_COMPRESSION)]
+    return [Word(w.word.strip(), offset_s + w.start, offset_s + w.end) for s in kept for w in s.words], len(found) - len(kept)
 
 
 @dataclass(frozen=True)
@@ -85,16 +89,17 @@ class Commit:
 
 
 def stream(audio: np.ndarray, chunk_s: float, model: str, threads: int, needed: int,
-           on_commit=lambda commits: None) -> tuple[list[Commit], list[float]]:
+           on_commit=lambda commits: None, loop_guard: bool = True) -> tuple[list[Commit], list[float], int]:
     """Plays the file on a pretend clock. If a run takes longer than a chunk, the next run starts late."""
-    state, commits, work, start, clock = Agreement(needed), [], [], 0.0, 0.0
+    state, commits, work, start, clock, dropped = Agreement(needed), [], [], 0.0, 0.0, 0
     total = len(audio) / SAMPLE_RATE_HZ
     while clock < total:
         clock = min(max(clock, (len(work) + 1) * chunk_s), total)       # wait for audio, or carry on if behind
         heard_until = clock
         began = time.perf_counter()
         prompt = " ".join(w.text for w in state.committed if w.end < start)[-200:]
-        words = hear(audio[int(start * SAMPLE_RATE_HZ):int(heard_until * SAMPLE_RATE_HZ)], start, model, threads, prompt)
+        words, cut = hear(audio[int(start * SAMPLE_RATE_HZ):int(heard_until * SAMPLE_RATE_HZ)], start, model, threads, prompt, loop_guard)
+        dropped += cut
         work.append(time.perf_counter() - began)
         clock += work[-1]
         fresh = state.add(words)
@@ -107,7 +112,7 @@ def stream(audio: np.ndarray, chunk_s: float, model: str, threads: int, needed: 
             break
         if heard_until - start > MAX_BUFFER_S and state.committed:
             start = max(start, state.committed[-1].end)
-    return commits, work
+    return commits, work, dropped
 
 
 def lags(commits: list[Commit]) -> np.ndarray:
@@ -130,12 +135,13 @@ def run_stream(args) -> None:
         hear(audio[:SAMPLE_RATE_HZ], 0.0, args.model, args.threads, "")         # warm up
         show = (lambda new: print(f"  {new[0].at:6.2f} s  +{' '.join(c.word.text for c in new)}") if new else None) \
             if args.show else (lambda new: None)
-        commits, work = stream(audio, chunk_ms / 1000, args.model, args.threads, args.agree, show)
+        commits, work, dropped = stream(audio, chunk_ms / 1000, args.model, args.threads, args.agree, show, not args.no_loop_guard)
         lag = lags(commits)
         wrong, words = word_errors(truth, " ".join(c.word.text for c in commits)) if truth else (0, 0)
         rows.append((chunk_ms, len(commits), float(np.median(lag)), float(np.percentile(lag, 95)),
-                     float(np.median(work)), len(work), 100 * wrong / words if words else "-"))
+                     float(np.median(work)), len(work), dropped,
+                     100 * wrong / words if words else "-"))
     heading(f"LocalAgreement-{args.agree}, {args.model} int8, {args.threads} threads, {len(audio) / SAMPLE_RATE_HZ:.0f} s of audio")
-    print_table(["new audio per run, ms", "words", "middle lag, s", "slowest 5% lag, s", "work per run, s", "runs", "WER %"], rows)
+    print_table(["new audio per run, ms", "words", "middle lag, s", "slowest 5% lag, s", "work per run, s", "runs", "loops dropped", "WER %"], rows)
     print("Lag runs from the end of a word to its commit. Word ends come from Whisper's own timestamps.")
     kv("measured on", "8 logical CPUs that share physical cores with other work")

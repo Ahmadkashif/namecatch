@@ -1,0 +1,18 @@
+$ ./vl -m p12_whisperlab roster
+
+== Mock roster: every person is invented ==
+member ID   first    last      born        age
+----------  -------  --------  ----------  ---
+NC-3170127  James    Smith     1979-04-27   47
+NC-6942701  Andrew   Heald     1970-01-01   56
+NC-0430532  Iris     Smejkal   1990-02-01   36
+NC-8735269  Angel    Fleury    1962-01-07   64
+NC-0396756  Donna    Canchola  1980-07-02   46
+NC-8426430  Ruth     Quear     1935-01-24   91
+NC-5239892  Bennie   Hill      1951-09-10   75
+NC-8626145  Debra    Bargar    2000-07-31   26
+NC-4790382  Jose     Leeds     1935-10-28   91
+NC-9438586  Heather  Tabbert   1973-07-16   53
+people                                         10000
+different surnames                             6562
+most common surnames                           Smith 102, Johnson 70, Brown 67, Williams 54, Jones 48

@@ -1,0 +1,28 @@
+$ ./vl -m p12_whisperlab namelab --split test
+
+== What Whisper base.en wrote, test names, synthetic voices ==
+said     prompt       clips  surname right %  low    high   first name right %  age right %  wrong name from prompt %
+-------  -----------  -----  ---------------  -----  -----  ------------------  -----------  ------------------------
+whole    none           198            57.58  48.48  66.67               88.38       100.00                      0.00
+whole    other-names    198            57.07  47.98  66.16               87.37       100.00                      0.00
+whole    list           198            86.87  80.81  92.42               88.38       100.00                      0.00
+spelled  none           198            95.45  91.41  98.99               86.87       100.00                      0.00
+spelled  other-names    198            96.46  93.43  98.99               86.36       100.00                      0.00
+spelled  list           198            95.96  92.42  98.99               86.87       100.00                      0.00
+
+== Examples, first prompt ==
+said     real surname  heard
+-------  ------------  ---------------------------------------------------------------------------------
+whole    Hardy         The patient is William Hardy, about 50 years old.
+whole    Hamilton      The patient is Alden Hamilton, about 75 years old.
+whole    Billington    The patient is Alana Billington, about 45 years old.
+whole    Lazarus       The patient is Tiffany Lazarus, about 45 years old.
+whole    Steinburg     The patient is Walter Steinberg, about 30 years old.
+whole    Bertotti      The patient is Carol Beutati, about 20 years old.
+spelled  Hardy         The patient is William, last name spelled H-A-R-D-Y about 50 years old.
+spelled  Hamilton      The patient is Alden, last name spelled H-A-M-I-L-T-O-N, about 75 years old.
+spelled  Billington    The patient is a Lana, last name spelled B-I-L-L-I-N-G-T-O-N, about 45 years old.
+spelled  Lazarus       The patient is Tiffany, last name spelled L-A-Z-A-R-U-S about 45 years old.
+spelled  Steinburg     The patient is Walter. Last name spelled S-T-E-N-B-U-R-G about 30 years old.
+spelled  Bertotti      The patient is Carol last name spelled B-E-R-T-O-T-T-I about 20 years old.
+surname right                                  every letter the same; low and high are a 95% interval over surnames

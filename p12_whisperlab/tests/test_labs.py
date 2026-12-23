@@ -34,6 +34,7 @@ def test_agreement_never_takes_a_word_back():
 
 def test_loops_are_found_and_normal_speech_is_not():
     assert len(loops("so I went to the to the to the to the to the shop")) == 1
+    assert loops("yeah yeah yeah yeah yeah", "yeah yeah yeah yeah right") == []
     assert loops("it was very very good and I liked it") == []
 
 
@@ -96,3 +97,22 @@ def test_no_speaker_is_in_two_sets():
 def test_the_split_is_seeded():
     pick = [[(p.name, n) for p, n, _ in choose("test")["test"]] for _ in range(2)]
     assert pick[0] == pick[1]
+
+
+def test_british_and_american_voices_say_names_in_their_own_accent():
+    from p12_whisperlab.speak import note_sounds
+    assert note_sounds("Maria", "Harvey", 70, "whole", "bf_emma") != note_sounds("Maria", "Harvey", 70, "whole", "af_heart")
+
+
+def test_streaming_drops_a_loop_unless_told_to_keep_it(monkeypatch):
+    from types import SimpleNamespace as Fake
+
+    from p12_whisperlab import pseudo_stream
+
+    word = Fake(word=" the", start=0.0, end=0.2)
+    segments = [Fake(compression_ratio=1.2, words=[word]), Fake(compression_ratio=9.0, words=[word] * 50)]
+    monkeypatch.setattr(pseudo_stream, "load", lambda *a: Fake(transcribe=lambda *a, **k: (segments, None)))
+    kept, dropped = pseudo_stream.hear(None, 0.0, "base.en", 1, "")
+    assert (len(kept), dropped) == (1, 1)
+    kept, dropped = pseudo_stream.hear(None, 0.0, "base.en", 1, "", loop_guard=False)
+    assert (len(kept), dropped) == (51, 0)

@@ -61,10 +61,11 @@ def decode(audio: np.ndarray, mode: str, model: str) -> list[dict]:
     return [{"start": s.start, "end": s.end, "text": s.text.strip(), "compression": s.compression_ratio} for s in found]
 
 
-def loops(text: str) -> list[str]:
-    """Phrases said LOOP_REPEATS times or more in a row."""
+def loops(text: str, spoken: str = "") -> list[str]:
+    """Phrases written LOOP_REPEATS times or more in a row, unless the speaker really did repeat them."""
     pattern = r"\b((?:[\w']+ ){0,5}[\w']+)(?: \1){" + str(LOOP_REPEATS - 1) + r",}\b"
-    return [m.group(0) for m in re.finditer(pattern, normalize(text))]
+    real = {m.group(1) for m in re.finditer(pattern, normalize(spoken))}
+    return [m.group(0) for m in re.finditer(pattern, normalize(text)) if m.group(1) not in real]
 
 
 def timed_words(spans: list[tuple[float, float, str]]) -> list[tuple[str, float]]:
@@ -112,7 +113,7 @@ def run_longform(args) -> None:
         saved.write_text(json.dumps({"seconds": time.monotonic() - began, "segments": found}))
     segments = json.loads(saved.read_text())["segments"]
     result = compare(truth, [(s["start"], s["end"], s["text"]) for s in segments])
-    looped = loops(" ".join(s["text"] for s in segments))
+    looped = loops(" ".join(s["text"] for s in segments), " ".join(text for *_, text in truth))
     report(args, minutes, result, looped, truth, segments)
     OUTPUT_DIR.mkdir(exist_ok=True)
     (OUTPUT_DIR / f"longform_{tag}.json").write_text(json.dumps(

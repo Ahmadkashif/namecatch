@@ -36,13 +36,16 @@ def add_matching(commands) -> None:
     p.add_argument("--plant", metavar="FIRST,LAST,AGE", help="put this invented person on the roster")
     p = add(commands, "match-bench", "match_bench", "run_bench", "Top-1 and top-5 for every method")
     p.add_argument("--source", choices=("heard", "typed"), default="heard")
-    p.add_argument("--style", choices=("whole", "spelled"), default="whole")
+    p.add_argument("--style", choices=("whole", "spelled", "rules"), default="whole")
     p.add_argument("--prompt", choices=PROMPTS, default="none")
     p.add_argument("--split", choices=("dev", "test", "irregular"), default="test")
     p.add_argument("--size", type=int, default=10_000)
     p.add_argument("--no-age", action="store_true")
     p.add_argument("--no-first", action="store_true")
     p.add_argument("--tune", action="store_true", help="tune the weights on dev names and save them")
+    p = add(commands, "curve", "curve", "run_curve", "Right patients against strangers named, at every cutoff")
+    p.add_argument("--split", choices=("dev", "test", "irregular"), default="test")
+    p.add_argument("--size", type=int, default=10_000)
 
 
 def add_names(commands) -> None:
@@ -63,6 +66,7 @@ def add_training(commands) -> None:
     p.add_argument("--prepare", action="store_true", help="cut the EdAcc sets first")
     p.add_argument("--weights", nargs="*", default=["base"], help="base, small.en, or a tuned run such as top or lora")
     p.add_argument("--set", choices=("test", "dev", "librispeech", "leak"), default="test")
+    p.add_argument("--retry-loops", action="store_true", help="decode a looping clip again, Whisper's own rule")
     p.add_argument("--max-seconds", type=float, default=160)
     p = add(commands, "finetune", "finetune", "run_finetune", "Tune Whisper base.en on accented speech")
     p.add_argument("--method", choices=("top", "lora", "full"), default="top")
@@ -110,6 +114,7 @@ def add_timing(commands) -> None:
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--clips", type=int, default=6)
     p.add_argument("--show", action="store_true", help="print each commit as it happens")
+    p.add_argument("--no-loop-guard", action="store_true", help="keep text that looks like a loop")
 
 
 def add_tour(commands) -> None:
@@ -117,6 +122,9 @@ def add_tour(commands) -> None:
     p.add_argument("--no-pause", action="store_true")
     p.add_argument("--no-play", action="store_true")
     p.add_argument("--note", default="Riehl", help="a tuning surname to look for")
+    p = add(commands, "all", "report", "run_all", "Rebuild the saved outputs")
+    p.add_argument("--only", nargs="*", help="names of outputs, such as match_test")
+    p.add_argument("--timed", action="store_true", help="also the speed and streaming runs; needs a quiet machine")
     add(commands, "plots", "plots", "run_plots", "Redraw the figures from saved results")
     p = add(commands, "break", "faults", "run_break", "Break it on purpose and see the symptom")
     p.add_argument("--inject", choices=("right-name-in-prompt", "exact-only", "no-floor", "no-vad", "speaker-leak"),

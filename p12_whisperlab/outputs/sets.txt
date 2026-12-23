@@ -1,0 +1,10 @@
+$ ./vl -m p12_whisperlab accents --prepare
+
+== EdAcc sets: plain sentences of three words or more ==
+set    clips  speakers  accents  minutes
+-----  -----  --------  -------  -------
+train   1489        52       23   162.78
+dev      107         6        6    10.19
+test     461        28       16    48.28
+speakers in both train and test                0
+speakers in both train and dev                 0

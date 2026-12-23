@@ -1,0 +1,19 @@
+$ ./vl -m p12_whisperlab longform --mode sequential --gap-seconds 45
+
+== 30 minutes joined, sequential, base.en, gaps of 45 s ==
+WER                                            35.41 %
+words deleted / inserted / swapped             483 / 535 / 456
+loops found                                    4
+    i do i do i do i do
+    tries to run away then he tries to run away then he tries to run away then he tries to run away then he tries 
+    he tries to run away then he tries to run away then he tries to run away then he tries to run away then he tri
+    he tries to run away then he tries to run away then he tries to run away then he tries to run away then he tri
+lines written while nobody spoke               1
+minutes   WER %   middle timestamp error, s
+--------  ------  -------------------------
+0 to 5     17.73                      -0.15
+5 to 10    19.55                      -0.24
+10 to 15   25.57                      -0.22
+15 to 20   21.46                      -0.46
+20 to 25   27.19                      -0.18
+25 to 30  103.44                       0.10

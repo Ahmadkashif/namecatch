@@ -1,0 +1,18 @@
+$ ./vl -m p12_whisperlab break --inject no-vad
+
+== Fault: no-vad ==
+sound        seconds  Whisper without a gate  Silero VAD says
+-----------  -------  ----------------------  ---------------
+silence         26.0  you                     no speech
+silence          7.0  you                     no speech
+silence         20.6  you                     no speech
+silence         21.6  you                     no speech
+silence         12.5  you                     no speech
+silence         19.1  you                     no speech
+white noise      5.0  you                     no speech
+pink noise       5.0  you                     no speech
+hum              5.0  Okay.                   no speech
+tone             5.0  Oh.                     no speech
+white noise      5.0  Okay.                   no speech
+pink noise       5.0  you                     no speech
+Guard: ask a voice detector first, and don't call Whisper when nobody is talking.

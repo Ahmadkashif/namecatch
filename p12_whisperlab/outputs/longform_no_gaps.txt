@@ -1,0 +1,19 @@
+$ ./vl -m p12_whisperlab longform --mode sequential
+
+== 30 minutes joined, sequential, base.en, gaps of 0 s ==
+WER                                            21.90 %
+words deleted / inserted / swapped             565 / 68 / 431
+loops found                                    3
+    to to to to
+    the the the the
+    i do i do i do i do
+lines written while nobody spoke               0
+minutes   WER %  middle timestamp error, s
+--------  -----  -------------------------
+0 to 5    18.20                      -0.21
+5 to 10   18.14                      -0.22
+10 to 15  27.94                      -0.25
+15 to 20  21.41                      -0.44
+20 to 25  26.11                      -0.03
+25 to 30  18.33                      -0.23
+30 to 35  45.45                       1.50

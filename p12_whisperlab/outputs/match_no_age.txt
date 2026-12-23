@@ -1,0 +1,37 @@
+$ ./vl -m p12_whisperlab match-bench --no-age
+
+== test names, heard, said whole, prompt none, roster 10,000 ==
+searches with the patient on the roster        792
+searches with the patient missing              198
+method    top-1 %              top-5 %              named right %        named wrong %      missing: named a stranger %
+--------  -------------------  -------------------  -------------------  -----------------  ---------------------------
+exact     54.7 (45.5 to 63.0)  57.3 (48.1 to 66.0)  54.7 (45.5 to 63.0)  7.8 (4.2 to 12.0)  34.8 (25.8 to 44.4)
+edit      87.5 (81.8 to 92.6)  91.9 (86.9 to 96.2)  69.4 (61.1 to 77.8)  1.6 (0.6 to 2.8)   22.2 (14.1 to 30.8)
+phonetic  91.7 (87.6 to 95.3)  97.3 (94.4 to 99.5)  85.9 (80.1 to 90.9)  2.8 (1.0 to 4.9)   13.6 (7.6 to 20.2)
+both      90.0 (85.2 to 94.4)  96.2 (92.7 to 99.0)  74.5 (66.9 to 82.1)  1.5 (0.5 to 2.8)   21.7 (14.1 to 30.3)
+Top-1 and top-5 ignore the cutoff. 'Named' means the best score passed it.
+
+== Gain, paired, percentage points ==
+comparison                  points (95% interval)
+--------------------------  ---------------------
+both minus exact, top-1     35.4 (27.3 to 44.1)
+both minus exact, top-5     38.9 (30.2 to 47.7)
+both minus edit, top-1      2.5 (0.8 to 5.1)
+both minus edit, top-5      4.3 (0.8 to 8.6)
+phonetic minus edit, top-1  4.2 (-0.4 to 9.3)
+phonetic minus edit, top-5  5.4 (1.5 to 10.1)
+
+== Missing patients: how often a stranger is named, % ==
+method    nobody close  close surname  close surname, same first name and age
+--------  ------------  -------------  --------------------------------------
+exact            34.29          38.24                                   31.67
+edit             18.57          23.53                                   25.00
+phonetic         12.86           8.82                                   20.00
+both             22.86          17.65                                   25.00
+
+== Method 'both' by how common the surname is ==
+surname  searches, present  top-1 %  top-5 %  all searches  wrong person named  of those, same surname
+-------  -----------------  -------  -------  ------------  ------------------  ----------------------
+common                 264    95.45    97.73           330                  36                      32
+middle                 264    84.85    93.94           330                  12                       2
+rare                   264    89.77    96.97           330                   7                       0

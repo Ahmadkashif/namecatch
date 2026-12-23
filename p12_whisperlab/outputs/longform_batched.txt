@@ -1,0 +1,15 @@
+$ ./vl -m p12_whisperlab longform --mode batched --gap-seconds 45
+
+== 30 minutes joined, batched, base.en, gaps of 45 s ==
+WER                                            28.73 %
+words deleted / inserted / swapped             764 / 53 / 379
+loops found                                    0
+lines written while nobody spoke               0
+minutes   WER %  middle timestamp error, s
+--------  -----  -------------------------
+0 to 5    22.58                      -0.03
+5 to 10   23.12                      -0.10
+10 to 15  33.95                      -0.08
+15 to 20  28.47                      -0.49
+20 to 25  31.24                      -0.08
+25 to 30  35.67                      -0.07

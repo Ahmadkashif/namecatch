@@ -1,0 +1,6 @@
+$ ./vl -m p12_whisperlab break --inject exact-only
+
+== Fault: exact-only ==
+patient in the top 5, method exact             44.1 (31.4 to 57.8) %
+patient in the top 5, method both              97.5 (93.1 to 100.0) %
+Guard: a strict lookup may only confirm a match. It must never decide that a patient has no insurance.

@@ -102,3 +102,16 @@ def test_prompts_hold_the_answer_only_when_they_say_so():
     for p in patients("test")[:20]:
         assert p.last not in prompt_names(p, "other-names")
         assert p.last in prompt_names(p, "list") and len(prompt_names(p, "list")) == 20
+
+
+def test_equal_stranger_cutoff_never_names_more_strangers_than_allowed():
+    import numpy as np
+
+    from p12_whisperlab.curve import cutoff_for, rates
+
+    t = {"name": np.array(list("abcdefgh")), "here": np.array([True] * 4 + [False] * 4), "right": np.array([True] * 4 + [False] * 4),
+         "score": np.array([0.9, 0.8, 0.7, 0.6, 0.85, 0.75, 0.75, 0.5])}
+    assert rates(t, cutoff_for(t, 0.25)) == (0.5, 0.25)
+    assert rates(t, cutoff_for(t, 0.5)) == (0.5, 0.25)       # two strangers tie at 0.75, so neither may pass
+    assert rates(t, cutoff_for(t, 0.0)) == (0.25, 0.0)
+    assert rates(t, cutoff_for(t, 1.0)) == (1.0, 1.0)
