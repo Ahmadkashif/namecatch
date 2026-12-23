@@ -1,1 +1,2 @@
 # Extra packages this build installed into the shared voicelab environment, pinned, one per line.
+Metaphone==0.6    # Double Metaphone codes for the roster matcher (BSD)
