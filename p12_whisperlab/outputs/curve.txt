@@ -1,0 +1,17 @@
+$ ./vl -m p12_whisperlab curve
+
+== test names, roster 10,000: right patients and strangers named ==
+method    frozen cutoff  right patient named %  missing: named a stranger %
+--------  -------------  ---------------------  ---------------------------
+exact            0.8707                  56.44                        19.70
+edit             0.8562                  74.24                         8.08
+phonetic         0.8930                  87.50                        10.10
+both             0.8542                  80.30                        11.11
+
+== The same stranger rate for both: edit distance at its frozen cutoff sets it ==
+stranger rate, edit distance                   8.08 %
+method    cutoff  right named %  stranger %  minus edit, points (95% interval)
+--------  ------  -------------  ----------  ---------------------------------
+phonetic  0.9504          86.49        7.58  12.2 (-7.6 to 20.5)
+both      0.8653          79.29        7.58  5.1 (2.0 to 9.1)
+This describes the test. No weight or cutoff was changed because of it.

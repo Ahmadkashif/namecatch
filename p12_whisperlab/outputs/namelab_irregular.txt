@@ -1,0 +1,26 @@
+$ ./vl -m p12_whisperlab namelab --split irregular --style whole rules --prompt none
+
+== What Whisper base.en wrote, irregular names, synthetic voices ==
+said   prompt  clips  surname right %  low   high   first name right %  age right %  wrong name from prompt %
+-----  ------  -----  ---------------  ----  -----  ------------------  -----------  ------------------------
+whole  none       40            12.50  0.00  27.50               80.00       100.00                      0.00
+rules  none       40            15.00  2.50  30.00               82.50        97.50                      0.00
+
+== Examples, first prompt ==
+said   real surname   heard
+-----  -------------  --------------------------------------------------------
+whole  Nguyen         The patient is Sherry Nguyen, about 75 years old.
+whole  Cholmondeley   The patient is James Chumley, about 75 years old.
+whole  Marjoribanks   The patient is Andrea Marchbanks, about 45 years old.
+whole  Xiong          The patient is James Shang, about 45 years old.
+whole  Wojciechowski  The patient is Kevin Wojciejowski, about 45 years old.
+whole  Zhao           The patient is James Zhao, about 20 years old.
+whole  Hebert         The patient is Maria Aber, about 55 years old.
+rules  Nguyen         The patient is sharing New Year, about 75 years old.
+rules  Cholmondeley   The patient is James Comandelli, about 75 years old.
+rules  Marjoribanks   The patient is Andrea Marjara Banks, about 45 years old.
+rules  Xiong          The patient is James Chung, about 45 years old.
+rules  Wojciechowski  The patient is Kevin Wadsci-Chowski, about 45 years old.
+rules  Zhao           The patient is James Zhao, about 20 years old.
+rules  Hebert         The patient is Maria Hebit, about 55 years old.
+surname right                                  every letter the same; low and high are a 95% interval over surnames

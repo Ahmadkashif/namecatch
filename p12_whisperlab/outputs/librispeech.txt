@@ -1,0 +1,17 @@
+$ ./vl -m p12_whisperlab accents --weights base top lora --set librispeech
+
+== WER on librispeech, %, same clips and same normalizer ==
+model  clips  speakers  words  WER %  low   high
+-----  -----  --------  -----  -----  ----  ----
+base     200        40   4011   4.24  3.28  5.28
+top      200        40   4011   4.39  3.53  5.32
+lora     200        40   4011   4.39  3.55  5.33
+top against base, relative change              3.53 %
+lora against base, relative change             3.53 %
+
+== Loops, and the 200 clips where no model looped ==
+model  clips with a loop  errors in them  all errors  WER % without loops  low   high
+-----  -----------------  --------------  ----------  -------------------  ----  ----
+base                   0               0         170                 4.24  3.28  5.28
+top                    0               0         176                 4.39  3.53  5.32
+lora                   0               0         176                 4.39  3.55  5.33

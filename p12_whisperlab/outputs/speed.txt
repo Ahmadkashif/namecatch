@@ -1,0 +1,13 @@
+$ ./vl -m p12_whisperlab speed
+
+== 10 LibriSpeech clips, 94 s, 4 threads, beam 5 ==
+engine          model     numbers  RTF   times real time  middle clip, s  WER %
+--------------  --------  -------  ----  ---------------  --------------  -----
+openai          base.en   float32  0.44             2.27            3.68   1.84
+huggingface     base.en   float32  0.50             1.98            4.46   2.21
+faster-whisper  base.en   float32  0.24             4.12            2.21   1.84
+faster-whisper  base.en   int8     0.17             5.82            1.48   3.68
+faster-whisper  tiny.en   int8     0.10            10.06            0.83   2.94
+faster-whisper  small.en  int8     0.46             2.19            4.06   1.84
+1-minute load average                          8.10
+Measured on 8 logical CPUs that share physical cores with other work.

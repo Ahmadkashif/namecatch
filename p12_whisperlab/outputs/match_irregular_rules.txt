@@ -1,0 +1,35 @@
+$ ./vl -m p12_whisperlab match-bench --split irregular --style rules
+
+== irregular names, heard, said rules, prompt none, roster 10,000 ==
+searches with the patient on the roster        160
+searches with the patient missing              40
+method    top-1 %              top-5 %               named right %        named wrong %     missing: named a stranger %
+--------  -------------------  --------------------  -------------------  ----------------  ---------------------------
+exact     15.0 (2.5 to 30.0)   15.0 (2.5 to 30.0)    15.0 (2.5 to 30.0)   0.6 (0.0 to 1.9)  5.0 (0.0 to 15.0)
+edit      72.5 (55.6 to 88.1)  95.0 (87.5 to 100.0)  32.5 (15.0 to 52.5)  1.2 (0.0 to 3.8)  5.0 (0.0 to 15.0)
+phonetic  75.6 (57.5 to 91.2)  86.9 (71.9 to 100.0)  65.0 (45.0 to 85.0)  1.2 (0.0 to 3.8)  10.0 (0.0 to 25.0)
+both      80.0 (64.4 to 93.1)  96.2 (90.0 to 100.0)  40.0 (22.5 to 60.0)  1.2 (0.0 to 3.8)  5.0 (0.0 to 15.0)
+Top-1 and top-5 ignore the cutoff. 'Named' means the best score passed it.
+
+== Gain, paired, percentage points ==
+comparison                  points (95% interval)
+--------------------------  ---------------------
+both minus exact, top-1     65.0 (47.5 to 81.2)
+both minus exact, top-5     81.2 (66.2 to 93.8)
+both minus edit, top-1      7.5 (0.0 to 16.9)
+both minus edit, top-5      1.2 (-2.5 to 5.0)
+phonetic minus edit, top-1  3.1 (-6.2 to 14.4)
+phonetic minus edit, top-5  -8.1 (-23.1 to 3.1)
+
+== Missing patients: how often a stranger is named, % ==
+method    nobody close  close surname  close surname, same first name and age
+--------  ------------  -------------  --------------------------------------
+exact             0.00           0.00                                   20.00
+edit              0.00           0.00                                   20.00
+phonetic          0.00           0.00                                   40.00
+both              0.00           0.00                                   20.00
+
+== Method 'both' by how common the surname is ==
+surname    searches, present  top-1 %  top-5 %  all searches  wrong person named  of those, same surname
+---------  -----------------  -------  -------  ------------  ------------------  ----------------------
+irregular                160    80.00    96.25           200                   4                       0

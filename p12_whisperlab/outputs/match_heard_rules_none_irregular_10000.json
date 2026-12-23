@@ -1,0 +1,172 @@
+{
+ "scores": {
+  "exact": {
+   "present": 160,
+   "absent": 40,
+   "top1": [
+    0.15,
+    0.025,
+    0.3
+   ],
+   "top5": [
+    0.15,
+    0.025,
+    0.3
+   ],
+   "named_right": [
+    0.15,
+    0.025,
+    0.3
+   ],
+   "named_wrong": [
+    0.00625,
+    0.0,
+    0.01875
+   ],
+   "stranger": [
+    0.05,
+    0.0,
+    0.15
+   ],
+   "stranger_by_kind": {
+    "nobody close": 0.0,
+    "close surname": 0.0,
+    "close surname, same first name and age": 0.2
+   }
+  },
+  "edit": {
+   "present": 160,
+   "absent": 40,
+   "top1": [
+    0.725,
+    0.55625,
+    0.88125
+   ],
+   "top5": [
+    0.95,
+    0.875,
+    1.0
+   ],
+   "named_right": [
+    0.325,
+    0.15,
+    0.525
+   ],
+   "named_wrong": [
+    0.0125,
+    0.0,
+    0.0375
+   ],
+   "stranger": [
+    0.05,
+    0.0,
+    0.15
+   ],
+   "stranger_by_kind": {
+    "nobody close": 0.0,
+    "close surname": 0.0,
+    "close surname, same first name and age": 0.2
+   }
+  },
+  "phonetic": {
+   "present": 160,
+   "absent": 40,
+   "top1": [
+    0.75625,
+    0.575,
+    0.9125
+   ],
+   "top5": [
+    0.86875,
+    0.71875,
+    1.0
+   ],
+   "named_right": [
+    0.65,
+    0.45,
+    0.85
+   ],
+   "named_wrong": [
+    0.0125,
+    0.0,
+    0.0375
+   ],
+   "stranger": [
+    0.1,
+    0.0,
+    0.25
+   ],
+   "stranger_by_kind": {
+    "nobody close": 0.0,
+    "close surname": 0.0,
+    "close surname, same first name and age": 0.4
+   }
+  },
+  "both": {
+   "present": 160,
+   "absent": 40,
+   "top1": [
+    0.8,
+    0.64375,
+    0.93125
+   ],
+   "top5": [
+    0.9625,
+    0.9,
+    1.0
+   ],
+   "named_right": [
+    0.4,
+    0.225,
+    0.6
+   ],
+   "named_wrong": [
+    0.0125,
+    0.0,
+    0.0375
+   ],
+   "stranger": [
+    0.05,
+    0.0,
+    0.15
+   ],
+   "stranger_by_kind": {
+    "nobody close": 0.0,
+    "close surname": 0.0,
+    "close surname, same first name and age": 0.2
+   }
+  }
+ },
+ "gains": {
+  "both minus exact, top-1": [
+   0.65,
+   0.475,
+   0.8125
+  ],
+  "both minus exact, top-5": [
+   0.8125,
+   0.6625,
+   0.9375
+  ],
+  "both minus edit, top-1": [
+   0.075,
+   0.0,
+   0.16875
+  ],
+  "both minus edit, top-5": [
+   0.0125,
+   -0.025,
+   0.05
+  ],
+  "phonetic minus edit, top-1": [
+   0.03125,
+   -0.0625,
+   0.14375
+  ],
+  "phonetic minus edit, top-5": [
+   -0.08125,
+   -0.23140625,
+   0.03125
+  ]
+ }
+}

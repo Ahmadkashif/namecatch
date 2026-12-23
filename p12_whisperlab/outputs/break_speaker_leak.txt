@@ -1,0 +1,8 @@
+$ ./vl -m p12_whisperlab break --inject speaker-leak
+
+== Fault: speaker-leak ==
+test set                        speakers shared with training  base WER %  tuned WER %  change %
+------------------------------  -----------------------------  ----------  -----------  --------
+new speakers (fair)                                         0       26.21        26.75      2.07
+speakers it trained on (leaky)                             46       20.23        16.21    -19.86
+Guard: split by speaker, never by clip, and print the overlap next to every score.

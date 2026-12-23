@@ -1,0 +1,37 @@
+$ ./vl -m p12_whisperlab match-bench --no-first
+
+== test names, heard, said whole, prompt none, roster 10,000 ==
+searches with the patient on the roster        792
+searches with the patient missing              198
+method    top-1 %              top-5 %              named right %        named wrong %        missing: named a stranger %
+--------  -------------------  -------------------  -------------------  -------------------  ---------------------------
+exact     43.6 (35.4 to 51.6)  55.3 (46.0 to 64.1)  43.6 (35.4 to 51.6)  18.9 (13.3 to 25.0)  34.8 (25.8 to 44.4)
+edit      66.4 (59.1 to 73.2)  87.0 (81.1 to 92.4)  53.8 (45.6 to 62.0)  19.6 (14.4 to 25.5)  33.3 (24.2 to 41.9)
+phonetic  53.7 (45.5 to 61.6)  88.1 (82.7 to 93.2)  51.9 (43.6 to 59.8)  42.2 (34.1 to 50.4)  80.3 (72.2 to 87.4)
+both      70.2 (63.3 to 76.8)  92.9 (88.1 to 97.0)  60.0 (52.1 to 67.4)  18.8 (13.5 to 24.9)  30.8 (21.7 to 39.9)
+Top-1 and top-5 ignore the cutoff. 'Named' means the best score passed it.
+
+== Gain, paired, percentage points ==
+comparison                  points (95% interval)
+--------------------------  ---------------------
+both minus exact, top-1     26.6 (19.3 to 34.2)
+both minus exact, top-5     37.6 (29.0 to 46.5)
+both minus edit, top-1      3.8 (1.9 to 5.9)
+both minus edit, top-5      5.9 (2.3 to 10.5)
+phonetic minus edit, top-1  -12.8 (-20.8 to -4.4)
+phonetic minus edit, top-5  1.1 (-4.8 to 7.2)
+
+== Missing patients: how often a stranger is named, % ==
+method    nobody close  close surname  close surname, same first name and age
+--------  ------------  -------------  --------------------------------------
+exact            34.29          38.24                                   31.67
+edit             32.86          39.71                                   26.67
+phonetic         78.57          82.35                                   80.00
+both             28.57          36.76                                   26.67
+
+== Method 'both' by how common the surname is ==
+surname  searches, present  top-1 %  top-5 %  all searches  wrong person named  of those, same surname
+-------  -----------------  -------  -------  ------------  ------------------  ----------------------
+common                 264    51.89    91.67           330                 160                     160
+middle                 264    81.06    90.91           330                  37                      10
+rare                   264    77.65    96.21           330                  13                       0

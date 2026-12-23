@@ -1,0 +1,20 @@
+$ ./vl -m p12_whisperlab break --inject right-name-in-prompt
+
+== Fault: right-name-in-prompt ==
+real surname  no prompt    answer in the prompt
+------------  -----------  --------------------
+Virtue        Virtue       Virtue
+Krompel       Crumpel      Krompel
+Standefer     Standifer    Standefer
+Fennimore     Fennimore    Fennimore
+Bussler       Busler       Bussler
+Vivona        Vivona       Vivona
+Digsby        Dixby        Digsby
+Evartt        Ofart        Evartt
+Mchardy       Mccarty      Mccarty
+Blatchley     Blatchley    Blatchley
+Jerido        Juanadorito  Juandejerido
+Thackston     Thakston     Thackston
+right without a prompt                         4 of 12
+right with the answer in the prompt            10 of 12
+Guard: never build a test prompt from the answers. If you know the name already, you don't need to hear it.

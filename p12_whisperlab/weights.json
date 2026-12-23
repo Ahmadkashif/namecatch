@@ -1,0 +1,30 @@
+{
+ "exact": {
+  "first": 0.1,
+  "age": 0.05,
+  "sound": 0.5,
+  "age_spread": 6.0,
+  "min_score": 0.8707
+ },
+ "edit": {
+  "first": 0.2,
+  "age": 0.3,
+  "sound": 0.5,
+  "age_spread": 15.0,
+  "min_score": 0.8562
+ },
+ "phonetic": {
+  "first": 0.4,
+  "age": 0.05,
+  "sound": 0.5,
+  "age_spread": 10.0,
+  "min_score": 0.893
+ },
+ "both": {
+  "first": 0.2,
+  "age": 0.3,
+  "sound": 0.3,
+  "age_spread": 15.0,
+  "min_score": 0.8542
+ }
+}

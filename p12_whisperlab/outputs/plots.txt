@@ -1,0 +1,5 @@
+$ ./vl -m p12_whisperlab plots
+figure                                         p12_whisperlab/outputs/match.png
+figure                                         p12_whisperlab/outputs/curve.png
+figure                                         p12_whisperlab/outputs/roster_size.png
+figure                                         p12_whisperlab/outputs/training.png

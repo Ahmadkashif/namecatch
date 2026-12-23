@@ -1,0 +1,89 @@
+$ ./vl -m p12_whisperlab demo --no-pause --no-play
+
+==============================================================================
+ STEP 1 of 7  The crew note
+==============================================================================
+A synthetic voice reads the note. Whisper base.en writes it down.
+
+  audio: crew note   (data/p12_cache/notes/whole/Riehl_Ray_90_af_bella.wav)
+what Whisper wrote                             The patient is Ray Reel, about 90 years old.
+read as                                        first 'Ray', last 'Reel', about 90
+the real patient (invented)                    Ray Riehl, age 90
+
+==============================================================================
+ STEP 2 of 7  A strict lookup
+==============================================================================
+Search 10,001 invented members for that exact surname.
+
+cutoff                                         0.87
+answer                                         no safe match
+
+==============================================================================
+ STEP 3 of 7  Forgive the spelling
+==============================================================================
+Same note, same roster. Now compare sounds and letters, and use the age.
+
+codes for Reel (heard)                         RL
+codes for Riehl (real)                         RL
+letters apart                                  2
+place  name           age  member ID   score  surname  first  age fit
+-----  -------------  ---  ----------  -----  -------  -----  -------
+    1  Ray Riehl       90  NC-8723251   0.86     0.72   1.00     1.00
+    2  Ryan Reed       95  NC-8290472   0.72     0.67   0.50     0.95
+    3  Pamala Rees     90  NC-8664143   0.66     0.67   0.12     1.00
+    4  Marisela Reed   95  NC-8930013   0.65     0.67   0.16     0.95
+    5  Ricky Reber     90  NC-4995528   0.65     0.52   0.43     1.00
+cutoff                                         0.85
+answer                                         Ray Riehl, NC-8723251
+
+==============================================================================
+ STEP 4 of 7  Spell it, or give a prompt
+==============================================================================
+The same patient, said two other ways.
+
+  audio: spelled   (data/p12_cache/notes/spelled/Riehl_Ray_90_af_bella.wav)
+said     prompt       surname read  what Whisper wrote
+-------  -----------  ------------  -------------------------------------------------------------------
+whole    none         Reel          The patient is Ray Reel, about 90 years old.
+whole    other-names  Reel          The patient is Ray Reel, about 90 years old.
+whole    list         Riehl         The patient is Ray Riehl, about 90 years old.
+spelled  none         Riehl         The patient is Ray. Last name spelled R-I-E-H-L about 90 years old.
+  The 'list' prompt holds the right name among 20. 'other-names' holds 20 wrong ones.
+
+==============================================================================
+ STEP 5 of 7  A patient who isn't there
+==============================================================================
+The same note, on a roster without that patient. Naming anyone here is a mistake.
+
+place  name           age  member ID   score  surname  first  age fit
+-----  -------------  ---  ----------  -----  -------  -----  -------
+    1  Ryan Reed       95  NC-8290472   0.72     0.67   0.50     0.95
+    2  Pamala Rees     90  NC-8664143   0.66     0.67   0.12     1.00
+    3  Marisela Reed   95  NC-8930013   0.65     0.67   0.16     0.95
+    4  Ricky Reber     90  NC-4995528   0.65     0.52   0.43     1.00
+    5  Ronald Rowley   88  NC-1342909   0.63     0.53   0.31     0.99
+cutoff                                         0.85
+answer                                         no safe match
+
+==============================================================================
+ STEP 6 of 7  Nobody is talking
+==============================================================================
+Whisper on 12 seconds of pure silence, and a voice detector in front of it.
+
+Whisper without a gate                         'you'
+Silero VAD hears speech                        no, so Whisper is never called
+
+==============================================================================
+ STEP 7 of 7  The whole test
+==============================================================================
+99 test surnames, two voices each, five rosters of 10,000. Saved results.
+
+method    top-1 %              top-5 %               missing: named a stranger %
+--------  -------------------  --------------------  ---------------------------
+exact     56.9 (47.7 to 65.7)  57.6 (48.5 to 66.2)   19.7 (12.1 to 27.8)
+edit      92.8 (88.6 to 96.5)  97.7 (95.1 to 99.6)   8.1 (3.0 to 14.1)
+phonetic  95.1 (91.4 to 98.1)  97.6 (94.7 to 99.6)   10.1 (4.5 to 16.2)
+both      96.8 (94.1 to 99.0)  98.5 (96.0 to 100.0)  11.1 (5.5 to 17.7)
+
+  What this does not prove: the roster is invented, the voices are synthetic and read names by
+  English spelling rules, and nobody has shown that crews dictate names. It is a guess from notes.
